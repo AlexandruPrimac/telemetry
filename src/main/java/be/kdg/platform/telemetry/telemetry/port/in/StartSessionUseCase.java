@@ -12,4 +12,9 @@ public interface StartSessionUseCase {
      * Starts a new game session for the given game and participants.
      */
     GameSession startSession(UUID gameId, List<ParticipantRef> participants);
+
+    /**
+     * Starts a new game session for the given game, match, and participants.
+     */
+    GameSession startSession(UUID gameId, UUID matchId, List<ParticipantRef> participants);
 }

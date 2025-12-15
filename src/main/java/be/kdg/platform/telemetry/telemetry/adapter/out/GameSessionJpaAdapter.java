@@ -24,12 +24,22 @@ public class GameSessionJpaAdapter implements SaveGameSessionPort {
 
     @Override
     public GameSession save(GameSession session) {
-        GameSessionJpaEntity entity = toEntity(session);
+        // Try to find existing entity first to preserve relationships (like moves)
+        GameSessionJpaEntity entity = repository.findById(session.getId().id())
+                .orElseGet(() -> {
+                    GameSessionJpaEntity newEntity = new GameSessionJpaEntity();
+                    newEntity.setId(session.getId().id());
+                    newEntity.setCreatedAt(LocalDateTime.now());
+                    return newEntity;
+                });
 
-        // timestamps
-        if (entity.getCreatedAt() == null) {
-            entity.setCreatedAt(LocalDateTime.now());
-        }
+        // Update fields from domain
+        entity.setGameId(session.getGameId());
+        entity.setMatchId(session.getMatchId());
+        entity.setStartedAt(session.getStartedAt());
+        entity.setEndedAt(session.getEndedAt());
+        entity.setStatus(session.getStatus().name());
+        entity.setResult(session.getResult().name());
         entity.setUpdatedAt(LocalDateTime.now());
 
         GameSessionJpaEntity saved = repository.save(entity);
@@ -45,27 +55,14 @@ public class GameSessionJpaAdapter implements SaveGameSessionPort {
     }
 
     // ============================
-    // Mapping helpers
+    // Mapping helper
     // ============================
-
-    private GameSessionJpaEntity toEntity(GameSession session) {
-        GameSessionJpaEntity entity = new GameSessionJpaEntity();
-
-        entity.setId(session.getId().id());
-        entity.setGameId(session.getGameId());
-        entity.setStartedAt(session.getStartedAt());
-        entity.setEndedAt(session.getEndedAt());
-        entity.setStatus(session.getStatus().name());
-        entity.setResult(session.getResult().name());
-
-        // createdAt / updatedAt maintained in save()
-        return entity;
-    }
 
     private GameSession toDomain(GameSessionJpaEntity entity) {
         return GameSession.rehydrate(
                 new GameSessionId(entity.getId()),
                 entity.getGameId(),
+                entity.getMatchId(),
                 entity.getStartedAt(),
                 entity.getEndedAt(),
                 GameSessionStatus.valueOf(entity.getStatus()),

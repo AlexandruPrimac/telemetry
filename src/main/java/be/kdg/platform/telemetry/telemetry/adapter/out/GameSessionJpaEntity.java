@@ -24,6 +24,9 @@ public class GameSessionJpaEntity {
     @Column(nullable = false)
     private UUID gameId;
 
+    @Column
+    private UUID matchId;
+
     @Column(nullable = false)
     private Instant startedAt;
 

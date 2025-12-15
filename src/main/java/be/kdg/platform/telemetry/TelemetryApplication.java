@@ -4,10 +4,10 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class telemetryApplication {
+public class TelemetryApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(telemetryApplication.class, args);
+        SpringApplication.run(TelemetryApplication.class, args);
     }
 
 }

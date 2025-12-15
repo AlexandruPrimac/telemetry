@@ -25,7 +25,12 @@ public class TelemetryUseCaseImpl implements StartSessionUseCase, LogMoveUseCase
 
     @Override
     public GameSession startSession(UUID gameId, List<ParticipantRef> participants) {
-        GameSession session = GameSession.startNew(gameId, participants);
+        return startSession(gameId, null, participants);
+    }
+
+    @Override
+    public GameSession startSession(UUID gameId, UUID matchId, List<ParticipantRef> participants) {
+        GameSession session = GameSession.startNew(gameId, matchId, participants);
         return saveGameSessionPort.save(session);
     }
 

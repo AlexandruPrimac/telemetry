@@ -22,6 +22,7 @@ public class GameSession {
 
     private final GameSessionId id;
     private final UUID gameId;                // from GameRegistry
+    private final UUID matchId;               // Match ID from platform (optional)
     private final Instant startedAt;
     private Instant endedAt;
     private GameSessionStatus status;
@@ -31,12 +32,14 @@ public class GameSession {
 
     private GameSession(GameSessionId id,
                         UUID gameId,
+                        UUID matchId,
                         Instant startedAt,
                         GameSessionStatus status,
                         List<ParticipantRef> players) {
 
         this.id = Objects.requireNonNull(id, "id cannot be null");
         this.gameId = Objects.requireNonNull(gameId, "gameId cannot be null");
+        this.matchId = matchId; // Can be null for backward compatibility
         this.startedAt = Objects.requireNonNull(startedAt, "startedAt cannot be null");
         this.status = Objects.requireNonNull(status, "status cannot be null");
         this.players = new ArrayList<>(Objects.requireNonNull(players, "players cannot be null"));
@@ -47,9 +50,17 @@ public class GameSession {
      * Factory method used when a new game session starts.
      */
     public static GameSession startNew(UUID gameId, List<ParticipantRef> players) {
+        return startNew(gameId, null, players);
+    }
+
+    /**
+     * Factory method used when a new game session starts with matchId.
+     */
+    public static GameSession startNew(UUID gameId, UUID matchId, List<ParticipantRef> players) {
         return new GameSession(
                 GameSessionId.newId(),
                 gameId,
+                matchId,
                 Instant.now(),
                 GameSessionStatus.IN_PROGRESS,
                 players
@@ -91,6 +102,7 @@ public class GameSession {
     public static GameSession rehydrate(
             GameSessionId id,
             UUID gameId,
+            UUID matchId,
             Instant startedAt,
             Instant endedAt,
             GameSessionStatus status,
@@ -100,6 +112,7 @@ public class GameSession {
         GameSession session = new GameSession(
                 id,
                 gameId,
+                matchId,
                 startedAt,
                 status,
                 players != null ? players : List.of()
