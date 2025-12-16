@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  telemetry:
+    build: .
+    container_name: telemetry-service
+    ports:
+      - "8085:8085"
+    environment:
+      # Spring Profile
+      - SPRING_PROFILES_ACTIVE=prod
+
+      # Database Configuration (PostgreSQL) - connects to external PostgreSQL
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://${POSTGRES_HOST:-app_postgres}:${POSTGRES_PORT:-5432}/${POSTGRES_DB:-bg_platform_core_dev}
+      - SPRING_DATASOURCE_USERNAME=${POSTGRES_USER:-user}
+      - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD:-password}
+      - SPRING_DATASOURCE_DRIVER_CLASS_NAME=org.postgresql.Driver
+
+      # JPA & Hibernate Settings
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+      - SPRING_JPA_SHOW_SQL=false
+      - SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT=org.hibernate.dialect.PostgreSQLDialect
+      - SPRING_JPA_PROPERTIES_HIBERNATE_FORMAT_SQL=true
+      - SPRING_JPA_DEFER_DATASOURCE_INITIALIZATION=true
+      - SPRING_SQL_INIT_MODE=always
+      - SPRING_JPA_GENERATE_DDL=true
+      - SPRING_JPA_OPEN_IN_VIEW=false
+
+      # RabbitMQ Configuration - connects to external RabbitMQ
+      - SPRING_RABBITMQ_HOST=${RABBITMQ_HOST:-app_rabbitmq}
+      - SPRING_RABBITMQ_PORT=${RABBITMQ_PORT:-5672}
+      - SPRING_RABBITMQ_USERNAME=${RABBITMQ_USER:-guest}
+      - SPRING_RABBITMQ_PASSWORD=${RABBITMQ_PASSWORD:-guest}
+      - SPRING_RABBITMQ_VIRTUAL_HOST=/
+
+      # Application Configuration
+      - SERVER_PORT=8085
+      - LOGGING_LEVEL_BE_KDG_PLATFORM_PLATFORMCOREBACKEND=INFO
+    volumes:
+      # Mount source code for development hot-reloading (comment out for production)
+      - ./src:/app/src
+    restart: unless-stopped
+    networks:
+      - backend_dev
+
+networks:
+  backend_dev:
+    name: back-network-dev
+    external: true

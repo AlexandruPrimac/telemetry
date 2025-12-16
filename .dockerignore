@@ -1,0 +1,30 @@
+# Git files
+.git
+.gitignore
+.gitattributes
+
+# IDE files
+.idea
+.vscode
+*.iml
+
+# Build artifacts
+build/
+target/
+.gradle/
+out/
+
+# Logs
+*.log
+
+# Environment files
+.env
+
+# Documentation
+README.md
+*.md
+
+# Docker files
+Dockerfile
+docker-compose.yml
+.dockerignore
