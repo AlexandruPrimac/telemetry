@@ -8,12 +8,12 @@ services:
       - "8085:8085"
     environment:
       # Spring Profile
-      - SPRING_PROFILES_ACTIVE=prod
+      - SPRING_PROFILES_ACTIVE=live
 
       # Database Configuration (PostgreSQL) - connects to external PostgreSQL
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://${POSTGRES_HOST:-app_postgres}:${POSTGRES_PORT:-5432}/${POSTGRES_DB:-bg_platform_core_dev}
-      - SPRING_DATASOURCE_USERNAME=${POSTGRES_USER:-user}
-      - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD:-password}
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://${POSTGRES_LIVE_HOST:-app_postgres_live}:${POSTGRES_LIVE_PORT:-5445}/${POSTGRES_LIVE_DB:-bg_platform_core_live}
+      - SPRING_DATASOURCE_USERNAME=${POSTGRES_LIVE_USER:-user}
+      - SPRING_DATASOURCE_PASSWORD=${POSTGRES_LIVE_PASSWORD:-user}
       - SPRING_DATASOURCE_DRIVER_CLASS_NAME=org.postgresql.Driver
 
       # JPA & Hibernate Settings
@@ -41,9 +41,9 @@ services:
       - ./src:/app/src
     restart: unless-stopped
     networks:
-      - backend_dev
+      - backend
 
 networks:
-  backend_dev:
-    name: back-network-dev
+  backend:
+    name: back-network
     external: true
